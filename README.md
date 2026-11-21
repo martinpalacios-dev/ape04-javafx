@@ -11,7 +11,7 @@ La carpeta base `escritorioFX` pertenece a un deber anterior (consulta de vehíc
 - Backend levantado: NGINX (8090), API Java, notificaciones-service, RabbitMQ y MySQL.
 
 ```bash
-mvn test          # pruebas JUnit (analizador JSON, deduplicación, maxId, retroceso, contrato HTTP)
+mvn test          # pruebas JUnit (analizador JSON, deduplicación, maxId, retroceso, búsqueda, contrato HTTP)
 mvn javafx:run    # abre la ventana
 ```
 
@@ -33,6 +33,7 @@ Copie `config.example.properties` como `config.properties` (junto al `pom.xml`) 
 - **Primera carga:** `GET /api/notificaciones?limit=50`; se ordena por id y se guarda `maxId`.
 - **Sondeo:** `GET /api/notificaciones?desdeId={maxId}&limit=100` cada 4 s, en un hilo de fondo. Hay una sola petición a la vez y el resultado se entrega en el hilo de JavaFX, así que la interfaz nunca se bloquea. Se detiene al cerrar sesión o la ventana y respeta la pausa.
 - **Deduplicación por id** en el cliente. Las notificaciones nuevas entran arriba, resaltadas por 4 s, con el contador «N nuevas». La selección y la posición de desplazamiento se conservan.
+- **Búsqueda (Ctrl+F):** un número encuentra esa venta, ese vehículo o esa notificación (por ejemplo `42`); un texto busca en el mensaje sin distinguir mayúsculas ni tildes. Se combina con el filtro de tipo y, si no hay coincidencias, se muestra un mensaje propio con «Limpiar búsqueda».
 - **Por defecto se muestran solo las de VENTA** (llegan por RabbitMQ). El filtro «Tipo» permite ver REGISTRO, ACTUALIZACION y ELIMINACION (las envía la API Java por HTTP).
 - `fechaUtc` llega sin «Z» pero está en UTC; se convierte a hora local.
 
@@ -47,7 +48,7 @@ Copie `config.example.properties` como `config.properties` (junto al `pom.xml`) 
 | En pausa | El usuario pulsó Pausar | «Sondeo en pausa» y botón Reanudar |
 
 ## Atajos
-F5 actualizar ahora · F1 ayuda y «Acerca de» · Ctrl+L cerrar sesión · Esc quitar la selección y cerrar el detalle · Tab recorre los controles en orden lógico.
+F5 actualizar ahora · Ctrl+F buscar · F1 ayuda y «Acerca de» · Ctrl+L cerrar sesión · Esc quitar la selección y cerrar el detalle · Tab recorre los controles en orden lógico.
 
 ## Heurísticas de Nielsen
 | Heurística | Aplicación |
@@ -58,7 +59,7 @@ F5 actualizar ahora · F1 ayuda y «Acerca de» · Ctrl+L cerrar sesión · Esc 
 | Consistencia y estándares | Misma paleta, insignias y mensajes que Windows Forms, la PWA y React |
 | Prevención de errores | Confirmación al cerrar sesión, validación del login, sondeo limitado a un intervalo de 3 a 5 s |
 | Reconocer antes que recordar | Detalle con todos los campos, filtros visibles y atajos indicados en la barra inferior |
-| Flexibilidad y eficiencia | Atajos F5, F1, Ctrl+L y Esc; navegación completa con teclado |
+| Flexibilidad y eficiencia | Búsqueda por número de venta o texto; atajos F5, Ctrl+F, F1, Ctrl+L y Esc; navegación completa con teclado |
 | Diseño estético y minimalista | Tarjetas con lo esencial, detalle solo al seleccionar y registro plegable |
 | Ayudar a reconocer y recuperarse de errores | Lista vacía distinta de error, mensaje en español, código técnico y «Reintentar ahora» |
 | Ayuda y documentación | Ventana de ayuda (F1) que explica la pantalla y cada estado de conexión |

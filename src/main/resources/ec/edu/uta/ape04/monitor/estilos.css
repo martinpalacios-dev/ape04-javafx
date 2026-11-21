@@ -234,3 +234,7 @@
 }
 .table-view:focused .table-row-cell:focused { -fx-border-color: -acento; -fx-border-style: segments(4, 3); }
 .valor-mono { -fx-font-family: "Cascadia Code", "Consolas", monospace; -fx-font-size: 12.5px; -fx-text-fill: -texto; }
+
+/* Buscador con ícono a la izquierda */
+.campo-buscar { -fx-padding: 8 12 8 34; -fx-min-height: 38px; }
+.icono-buscar .icono-trazo { -fx-stroke: -texto-2; }

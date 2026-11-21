@@ -35,7 +35,8 @@ public final class AyudaDialogo {
                 estado("● Sin conexión (rojo)", "Varios intentos seguidos fallaron. Revise NGINX y los servicios; use «Reintentar ahora». Lo ya cargado se conserva."),
                 estado("● Sesión vencida", "El servidor respondió 401. El sondeo se pausa, la tabla se conserva y se pide iniciar sesión otra vez."),
                 estado("Lista vacía", "«Aún no hay notificaciones de venta» significa que el servicio respondió bien pero sin datos: no es un error."),
-                parrafo("Atajos de teclado", "F5 actualizar ahora · F1 esta ayuda · Ctrl+L cerrar sesión · Esc quitar la selección y cerrar el detalle · Tab recorre los controles · Flechas recorren la tabla."));
+                parrafo("Buscar", "Escriba un número para encontrar esa venta, ese vehículo o esa notificación (por ejemplo 42), o una palabra del mensaje. La búsqueda se combina con el filtro de tipo; Esc la limpia."),
+                parrafo("Atajos de teclado", "F5 actualizar ahora · Ctrl+F buscar · F1 esta ayuda · Ctrl+L cerrar sesión · Esc quitar la selección y cerrar el detalle · Tab recorre los controles · Flechas recorren la tabla."));
         ayuda.setPadding(new Insets(16));
 
         VBox acerca = new VBox(12,

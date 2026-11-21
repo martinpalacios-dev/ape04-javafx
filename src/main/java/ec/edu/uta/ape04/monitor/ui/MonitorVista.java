@@ -67,6 +67,7 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
     // Avisos, filtros y contador de nuevas
     private final VBox zonaAviso = new VBox();
     private final ComboBox<String> filtro = new ComboBox<>();
+    private final TextField buscar = new TextField();
     private final Button nuevas = new Button();
     private final Label contador = new Label();
     // Detalle
@@ -109,6 +110,7 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
     public void instalar(Scene escena) {
         escena.getAccelerators().put(new KeyCodeCombination(KeyCode.F5), this::refrescarAhora);
         escena.getAccelerators().put(new KeyCodeCombination(KeyCode.L, KeyCombination.SHORTCUT_DOWN), this::cerrarSesion);
+        escena.getAccelerators().put(new KeyCodeCombination(KeyCode.F, KeyCombination.SHORTCUT_DOWN), () -> { buscar.requestFocus(); buscar.selectAll(); });
         escena.getAccelerators().put(new KeyCodeCombination(KeyCode.F1), () -> AyudaDialogo.mostrar(ventana, cfg, AyudaDialogo.Pestana.AYUDA));
         this.escena = escena;
         filtroEsc = e -> {
@@ -182,7 +184,7 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
         btnSalir.setContentDisplay(modo);
         lblModulo.setVisible(!angosta);
         lblModulo.setManaged(!angosta);
-        boolean sinAtajos = ancho < 1180;
+        boolean sinAtajos = ancho < 1280;
         lblAtajos.setVisible(!sinAtajos);
         lblAtajos.setManaged(!sinAtajos);
     }
@@ -226,8 +228,32 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
         contador.getStyleClass().add("texto-secundario");
         Region esp = new Region();
         HBox.setHgrow(esp, Priority.ALWAYS);
-        HBox herramientas = new HBox(10, titulo, nuevas, esp, contador, lFiltro, filtro, limpiar);
-        herramientas.setAlignment(Pos.CENTER_LEFT);
+        HBox fila1 = new HBox(10, titulo, nuevas, esp, contador);
+        fila1.setAlignment(Pos.CENTER_LEFT);
+
+        buscar.setId("buscar");
+        buscar.setPromptText("Buscar venta, vehículo o texto (Ctrl+F)");
+        buscar.setAccessibleText("Buscar por número de venta, vehículo, id o texto del mensaje");
+        buscar.getStyleClass().add("campo-buscar");
+        buscar.setMinWidth(140);
+        buscar.setMaxWidth(360);
+        HBox.setHgrow(buscar, Priority.ALWAYS);
+        buscar.textProperty().addListener((o, a, n) -> aplicarFiltro());
+        buscar.setOnKeyPressed(e -> { if (e.getCode() == KeyCode.ESCAPE && !buscar.getText().isEmpty()) { buscar.clear(); e.consume(); } });
+        Node lupa = Iconos.crear(Iconos.BUSCAR, 15);
+        lupa.getStyleClass().add("icono-buscar");
+        StackPane cajaBuscar = new StackPane(buscar, lupa);
+        StackPane.setAlignment(cajaBuscar.getChildren().get(1), Pos.CENTER_LEFT);
+        StackPane.setMargin(cajaBuscar.getChildren().get(1), new Insets(0, 0, 0, 11));
+        cajaBuscar.setMaxWidth(360);
+        cajaBuscar.setMinWidth(140);
+        HBox.setHgrow(cajaBuscar, Priority.ALWAYS);
+        Region esp2 = new Region();
+        HBox.setHgrow(esp2, Priority.SOMETIMES);
+        for (Region r : List.of(filtro, limpiar, lFiltro)) r.setMinWidth(Region.USE_PREF_SIZE);
+        HBox fila2 = new HBox(10, cajaBuscar, esp2, lFiltro, filtro, limpiar);
+        fila2.setAlignment(Pos.CENTER_LEFT);
+        VBox herramientas = new VBox(10, fila1, fila2);
         herramientas.getStyleClass().add("herramientas");
 
         configurarTabla();
@@ -332,7 +358,7 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
     private Node barraInferior() {
         ultimaAct.setGraphic(Iconos.crear(Iconos.RELOJ, 14));
         proximo.getStyleClass().add("texto-secundario");
-        Label intervalo = new Label("Sondeo cada " + cfg.sondeoSegundos() + " s · F5 actualizar · F1 ayuda · Ctrl+L salir");
+        Label intervalo = new Label("Sondeo cada " + cfg.sondeoSegundos() + " s · F5 actualizar · Ctrl+F buscar · F1 ayuda · Ctrl+L salir");
         intervalo.getStyleClass().add("texto-secundario");
         lblAtajos = intervalo;
         pausar.getStyleClass().addAll("btn", "btn-secundario", "btn-pequeno");
@@ -443,13 +469,14 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
     private void aplicarFiltro() {
         String f = filtro.getValue();
         Notificacion sel = tabla.getSelectionModel().getSelectedItem();
-        switch (f) {
-            case "Todos los tipos" -> filtradas.setPredicate(n -> true);
-            case "Registro" -> filtradas.setPredicate(n -> "REGISTRO".equalsIgnoreCase(n.tipo()));
-            case "Actualización" -> filtradas.setPredicate(n -> "ACTUALIZACION".equalsIgnoreCase(n.tipo()));
-            case "Eliminación" -> filtradas.setPredicate(n -> "ELIMINACION".equalsIgnoreCase(n.tipo()));
-            default -> filtradas.setPredicate(Notificacion::esVenta);
-        }
+        java.util.function.Predicate<Notificacion> porTipo = switch (f) {
+            case "Todos los tipos" -> n -> true;
+            case "Registro" -> n -> "REGISTRO".equalsIgnoreCase(n.tipo());
+            case "Actualización" -> n -> "ACTUALIZACION".equalsIgnoreCase(n.tipo());
+            case "Eliminación" -> n -> "ELIMINACION".equalsIgnoreCase(n.tipo());
+            default -> Notificacion::esVenta;
+        };
+        filtradas.setPredicate(porTipo.and(Busqueda.predicado(buscar.getText())));
         if (sel != null && filtradas.contains(sel)) tabla.getSelectionModel().select(sel);
         actualizarTarjetas();
         actualizarPlaceholder();
@@ -627,7 +654,9 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
             subUltima.setText("Aún no hay notificaciones de venta.");
         });
         long visibles = filtradas.size();
-        contador.setText(visibles + (visibles == 1 ? " fila" : " filas"));
+        contador.setText(buscar.getText().isBlank()
+                ? visibles + (visibles == 1 ? " fila" : " filas")
+                : visibles + (visibles == 1 ? " coincidencia" : " coincidencias") + " para «" + buscar.getText().trim() + "»");
     }
 
     /** Lista vacía (200 con []) y error nunca se confunden. */
@@ -644,6 +673,12 @@ public class MonitorVista extends BorderPane implements Sondeo.Oyente {
             r.setOnAction(e -> reintentarAhora());
             contenido = estadoPanel(Iconos.crear(Iconos.WIFI_OFF, 40), "No se pudieron cargar las notificaciones",
                     ultimoError.getMessage() + " Esto es un error de conexión, no una lista vacía.", estado == Estado.SESION_VENCIDA ? null : r);
+        } else if (!buscar.getText().isBlank() && !base.isEmpty()) {
+            Button limpiarB = new Button("Limpiar búsqueda", Iconos.crear(Iconos.CERRAR, 14));
+            limpiarB.getStyleClass().addAll("btn", "btn-secundario");
+            limpiarB.setOnAction(e -> { buscar.clear(); tabla.requestFocus(); });
+            contenido = estadoPanel(Iconos.crear(Iconos.BUSCAR, 40), "Ninguna notificación coincide con «" + buscar.getText().trim() + "»",
+                    "Pruebe con el número de venta (por ejemplo 42), el de vehículo o una palabra del mensaje. El filtro de tipo actual es «" + filtro.getValue() + "».", limpiarB);
         } else if (base.isEmpty()) {
             contenido = estadoPanel(Iconos.crear(Iconos.BANDEJA, 40), "Aún no hay notificaciones de venta",
                     "El servicio respondió bien, sin datos todavía. Al registrar una venta desde la app móvil aparecerá aquí sola.", null);
