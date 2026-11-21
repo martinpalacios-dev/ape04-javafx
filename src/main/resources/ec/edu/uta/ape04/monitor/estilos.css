@@ -250,3 +250,6 @@
 .combo-box-popup .list-view .list-cell:filled:selected,
 .combo-box-popup .list-view .list-cell:filled:selected:hover { -fx-background-color: -azul-suave; -fx-text-fill: -azul-texto; -fx-font-weight: bold; }
 .combo-box-popup .list-view .list-cell:focused { -fx-border-color: transparent; }
+
+/* El ícono de un botón primario dentro de un aviso queda blanco (no hereda el color del aviso) */
+.aviso .btn-primario .icono-trazo { -fx-stroke: white; }
