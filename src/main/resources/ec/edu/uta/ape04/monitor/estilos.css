@@ -238,3 +238,15 @@
 /* Buscador con ícono a la izquierda */
 .campo-buscar { -fx-padding: 8 12 8 34; -fx-min-height: 38px; }
 .icono-buscar .icono-trazo { -fx-stroke: -texto-2; }
+
+/* Lista desplegable del filtro: texto siempre legible al pasar el ratón o con el teclado */
+.combo-box .list-cell { -fx-text-fill: -texto; -fx-background-color: transparent; }
+.combo-box-popup .list-view {
+    -fx-background-color: white; -fx-background-radius: 6; -fx-border-color: -borde; -fx-border-radius: 6;
+    -fx-padding: 4; -fx-effect: dropshadow(gaussian, rgba(16,24,40,0.14), 12, 0, 0, 4);
+}
+.combo-box-popup .list-view .list-cell { -fx-background-color: white; -fx-text-fill: -texto; -fx-padding: 8 12 8 12; -fx-background-radius: 4; }
+.combo-box-popup .list-view .list-cell:hover { -fx-background-color: -neutro-suave; -fx-text-fill: -texto; }
+.combo-box-popup .list-view .list-cell:filled:selected,
+.combo-box-popup .list-view .list-cell:filled:selected:hover { -fx-background-color: -azul-suave; -fx-text-fill: -azul-texto; -fx-font-weight: bold; }
+.combo-box-popup .list-view .list-cell:focused { -fx-border-color: transparent; }
